@@ -199,6 +199,14 @@ DFS_CHANNELS = range(52, 145)  # 5 GHz channels with radar detection (DFS) in th
 _FREQ = {"2400": "2.4", "5000": "5", "6000": "6"}
 _HINT_KEY = re.compile(r"steer|band|chan|width|autoch|night|timer|sched|mlo|standard|mode|enabled|active", re.I)
 _HINT_DENY = re.compile(r"key|psk|pass|secret|wps|pin|token|user", re.I)
+# Live (7583/8.26): after switching to a DFS channel the band did not send at all for ~1–2 min (5-GHz clients fell
+# back to 2.4 GHz) while TR-064 already reported the new channel – the read-back cannot show this waiting time.
+DFS_WARNING = (
+    "DFS-Kanal (Radar-Erkennung): die Box prüft vor dem Senden bis zu 10 min auf Radar. In dieser Zeit sendet das "
+    "Band nicht oder vorübergehend auf einem Ausweichkanal – Geräte weichen z. B. auf 2,4 GHz aus. Das Rücklesen "
+    "zeigt den eingestellten Kanal, nicht den gerade genutzten; device_connection_quality zeigt den Kanal je Gerät. "
+    "Bei Radar wechselt die Box selbst den Kanal."
+)
 
 
 def _loose(d: dict[str, Any], needle: str) -> Any:
@@ -364,15 +372,28 @@ class WlanSettings:
         warnings: list[str] = []
         if not possible:
             warnings.append("Die Box nennt keine möglichen Kanäle – Kanal ungeprüft gesendet.")
-        if channel in DFS_CHANNELS:
-            warnings.append(
-                "DFS-Kanal (Radar-Erkennung): die Box prüft vor dem Senden bis zu 10 min auf Radar, bei Radar "
-                "wechselt sie selbst den Kanal."
-            )
+        # Live (7583/8.26): a call for the channel that was already set returned changed=false without any text –
+        # it looked like "no error, but nothing happens". Say so explicitly.
         if channel == 0 and before["auto_channel"] is True:
-            return {**base, "after": base["before"], "changed": False, "verified": True, "warnings": warnings}
+            return {
+                **base,
+                "after": base["before"],
+                "changed": False,
+                "verified": True,
+                "warnings": warnings,
+                "note": "Automatische Kanalwahl ist bereits aktiv – nichts geändert.",
+            }
         if channel != 0 and before["channel"] == channel and before["auto_channel"] is not True:
-            return {**base, "after": base["before"], "changed": False, "verified": True, "warnings": warnings}
+            return {
+                **base,
+                "after": base["before"],
+                "changed": False,
+                "verified": True,
+                "warnings": warnings,
+                "note": f"Kanal {channel} ist bereits fest eingestellt – nichts geändert.",
+            }
+        if channel in DFS_CHANNELS:
+            warnings.append(DFS_WARNING)
 
         self.tr064.call(service, "SetChannel", NewChannel=channel)
         after = before
