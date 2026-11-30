@@ -133,6 +133,30 @@ def test_set_channel_unchanged(landevices: LanDeviceClient) -> None:
     assert not any(c[1] == "SetChannel" for c in fc.calls)
 
 
+def test_set_channel_unchanged_says_so(landevices: LanDeviceClient) -> None:
+    # Regression (live 7583/8.26): the already-set channel came back as changed=false without any text
+    radios = ChannelRadios()
+    radios.state[2]["NewChannel"] = 100
+    radios.auto[2] = False
+    fc = wlan_fc(radios)
+    r = make_service(landevices, fc).set_wlan_channel("5", 100)
+    assert r["changed"] is False and "bereits fest eingestellt" in r["note"]
+    assert r["warnings"] == []  # no DFS warning when nothing is sent
+    assert not any(c[1] == "SetChannel" for c in fc.calls)
+
+
+def test_set_channel_auto_already_active_says_so(landevices: LanDeviceClient) -> None:
+    r = make_service(landevices, wlan_fc(ChannelRadios())).set_wlan_channel("5", 0)
+    assert r["changed"] is False and "bereits aktiv" in r["note"]
+
+
+def test_set_channel_dfs_warning_explains_waiting_time(landevices: LanDeviceClient) -> None:
+    r = make_service(landevices, wlan_fc(ChannelRadios())).set_wlan_channel("5", 100)
+    assert r["verified"] is True and r["changed"] is True
+    dfs = next(w for w in r["warnings"] if "DFS" in w)
+    assert "Ausweichkanal" in dfs and "device_connection_quality" in dfs
+
+
 def test_set_channel_rejects_impossible_channel(landevices: LanDeviceClient) -> None:
     with pytest.raises(InvalidParameterError, match="nicht erlaubt"):
         make_service(landevices, wlan_fc(ChannelRadios())).set_wlan_channel("5", 165)
