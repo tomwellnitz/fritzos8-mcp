@@ -1,0 +1,36 @@
+name: Dependabot auto-merge
+
+# Turns on GitHub auto-merge for low-risk Dependabot PRs. GitHub then squash-merges them only once all required
+# status checks of the main ruleset are green; a red check leaves the PR open for a human.
+#   auto:   patch updates in every ecosystem; minor updates of GitHub Actions and Docker images (pinned by SHA/digest)
+#   manual: minor updates of Python/npm packages (many are 0.x, where a minor release may break; CI only tests
+#           against fakes, not a real box) and every major update
+# New versions only arrive after the cooldown in .github/dependabot.yml.
+on: pull_request
+
+permissions: {}
+
+jobs:
+  automerge:
+    name: automerge
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'tomwellnitz/fritzos8-mcp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Enable auto-merge (squash)
+        if: >-
+          steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.meta.outputs.update-type == 'version-update:semver-minor' &&
+           (steps.meta.outputs.package-ecosystem == 'github_actions' || steps.meta.outputs.package-ecosystem == 'docker'))
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Leave for review
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        run: echo "::notice::Major update (${{ steps.meta.outputs.dependency-names }}) – needs a manual review."

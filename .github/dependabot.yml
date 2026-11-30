@@ -2,6 +2,8 @@
 # Security updates arrive immediately once "Dependabot security updates" is enabled (scripts/github_setup.sh).
 # Commit messages / PR titles are Conventional Commits ("build(deps): …", "ci(deps): …") so the PR title check passes;
 # release-please hides build/ci entries from the changelog.
+# cooldown: new versions are proposed only after a few days (defence against compromised releases that get pulled
+# quickly); security updates are not delayed. Patch/minor auto-merge rules: .github/workflows/dependabot-automerge.yml.
 version: 2
 updates:
   - package-ecosystem: "uv"
@@ -14,6 +16,9 @@ updates:
     groups:
       python-minor-patch:
         update-types: ["minor", "patch"]
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
     commit-message:
       prefix: "build"
       include: "scope"
@@ -24,6 +29,9 @@ updates:
     directory: "/mcpb"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
     commit-message:
       prefix: "build"
       include: "scope"
@@ -38,6 +46,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
     commit-message:
       prefix: "ci"
       include: "scope"
@@ -56,6 +67,9 @@ updates:
       # the image deliberately runs the oldest supported Python; only digest/patch updates
       - dependency-name: "python"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
     commit-message:
       prefix: "build"
       include: "scope"
@@ -69,6 +83,9 @@ updates:
     groups:
       clusterfuzzlite:
         patterns: ["*"]
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
     commit-message:
       prefix: "ci"
       include: "scope"
