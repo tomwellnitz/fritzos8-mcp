@@ -12,9 +12,9 @@
 #
 # Zugangsdaten nur als Datei/Secret oder Umgebung – nie als Argument. Zustand (Messreihe, Alarme) unter /data.
 # Basis-Images sind per Digest gepinnt (Dependabot aktualisiert sie); Abhängigkeiten kommen mit Hashes aus uv.lock.
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
 
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS build
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS build
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /src
 COPY pyproject.toml uv.lock README.md LICENSE NOTICE ./
@@ -22,7 +22,7 @@ COPY src ./src
 RUN uv build --wheel -o /dist \
     && uv export --frozen --no-dev --extra mqtt --extra qr --no-emit-project --format requirements-txt -o /dist/requirements.txt
 
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 LABEL org.opencontainers.image.title="fritzos8-mcp" \
       org.opencontainers.image.description="MCP server for AVM FRITZ!Box with FRITZ!OS 8 – tiered write safety, read-back, redaction" \
       org.opencontainers.image.source="https://github.com/tomwellnitz/fritzos8-mcp" \
