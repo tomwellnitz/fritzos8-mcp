@@ -4,7 +4,7 @@
 # PyInstaller from the "fuzz" group, with hashes from uv.lock) with uv.
 FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
 
-FROM gcr.io/oss-fuzz-base/base-builder-python:v1@sha256:555fd42d9373f7ca4b3dcc1f2f7c7e38b77c614ebe34a127967e08d83d7f6fae
+FROM gcr.io/oss-fuzz-base/base-builder-python:v1@sha256:febf673cdf02b4bce82d4fcc62e3fefcb3a8699e120f89ed65337a7c47782daa
 COPY --from=uv /uv /usr/local/bin/uv
 COPY . $SRC/fritzos8-mcp
 WORKDIR $SRC/fritzos8-mcp
