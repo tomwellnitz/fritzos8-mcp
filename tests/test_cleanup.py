@@ -330,6 +330,30 @@ def test_report_long_offline_with_last_seen(tmp_path: Path) -> None:
     assert r["last_seen_field"] == "last_seen"
 
 
+def test_report_keeps_recently_seen_private_macs(tmp_path: Path) -> None:
+    # Regression (live 6660 Cable/8.25): random-MAC entries seen today / two days ago – two with a fixed IP – were
+    # delete candidates ("verwaiste feste IP"), although current phones keep one private MAC per network
+    seen = lambda days: str(int(NOW - days * DAY))  # noqa: E731
+    devices = [
+        dev("landevice30", "DA:A1:19:00:00:30", "Mac-Mini", ip="192.0.2.30", static_dhcp="1", last_seen=seen(0)),
+        dev("landevice31", "DA:A1:19:00:00:31", "Handy-Kim", ip="192.0.2.31", last_seen=seen(3)),
+        dev("landevice32", "DA:A1:19:00:00:32", "Alt-Handy", ip="192.0.2.32", static_dhcp="1", last_seen=seen(120)),
+        dev("landevice33", "DA:A1:19:00:00:33", "Ohne-Alter", ip="192.0.2.33"),
+        # duplicate group: the older copy is still proposed, the newest entry is kept
+        dev("landevice34", "DA:A1:19:00:00:34", "Watch", ip="192.0.2.34", last_seen=seen(6)),
+        dev("landevice35", "DA:A1:19:00:00:35", "Watch", ip="192.0.2.35", last_seen=seen(1)),
+    ]
+    r = _report(tmp_path, devices, offline_days=90, context=VPN_CHECKED)
+    cands = by_uid(r["delete_candidates"])
+    skipped = by_uid(r["not_proposed"])
+    assert set(cands) == {"landevice32", "landevice33", "landevice34"}
+    assert any("verwaiste feste IP" in x for x in cands["landevice32"]["reasons"])
+    assert "feste private WLAN-Adresse" in skipped["landevice30"]["not_proposed_because"]
+    assert "feste IP-Zuweisung (192.0.2.30)" in skipped["landevice30"]["not_proposed_because"]
+    assert "landevice31" in skipped and "landevice35" in skipped
+    assert not any("verwaiste" in x for x in skipped["landevice30"]["reasons"])
+
+
 def test_report_active_per_tr064_is_protected(tmp_path: Path) -> None:
     devices = [dev("landevice30", "DA:A1:19:00:00:30", "x")]
     hosts = [{"mac": "DA:A1:19:00:00:30", "active": True}]
@@ -444,6 +468,22 @@ def test_plan_rejects_unsafe_actions(landevices: LanDeviceClient, fake_box: Fake
     assert "aktiv/online" in reasons and "geschützt" in reasons and "mehrere Einträge" in reasons
     assert "schon vergeben" in reasons and "Ungültige MAC" in reasons and "Unbekannte Aktion" in reasons
     assert all(r.method == "GET" for r in fake_box.requests)
+
+
+def test_plan_rejects_recent_private_mac_with_fixed_ip(landevices: LanDeviceClient, fake_box: FakeBox) -> None:
+    # Regression (live 6660 Cable/8.25): deleting a device seen today would have dropped its fixed IP
+    today = str(int(time.time()))  # the plan computes ages from the real clock
+    fake_box.devices = [
+        dev("landevice60", "DA:A1:19:00:00:60", "Mac-Mini", ip="192.0.2.60", static_dhcp="1", last_seen=today),
+        dev("landevice61", "DA:A1:19:00:00:61", "Handy", ip="192.0.2.61", last_seen=today),
+    ]
+    svc = make_service(landevices, FakeFC())
+    p = svc.devices_cleanup_plan(
+        [{"action": "delete", "mac": "DA:A1:19:00:00:60"}, {"action": "delete", "mac": "DA:A1:19:00:00:61"}]
+    )
+    assert [x["uid"] for x in p["rejected"]] == ["landevice60"]
+    assert "feste IP-Zuweisung (192.0.2.60)" in p["rejected"][0]["rejected"]
+    assert [x["uid"] for x in p["accepted"]] == ["landevice61"]  # explicit choice without fixed IP stays allowed
 
 
 def test_plan_and_execute(landevices: LanDeviceClient, fake_box: FakeBox, tmp_path: Path) -> None:

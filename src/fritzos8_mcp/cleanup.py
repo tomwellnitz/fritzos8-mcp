@@ -15,6 +15,11 @@ unique vendor MAC are only proposed when "last seen" is known and at least ``off
 inside a word are remains of a lost umlaut and get no rename suggestion; registry names that are only places or
 legal forms ("China") are no vendor.
 
+Live finding 31.12.2026 (cable box, 104 entries): current phones/computers use a *fixed* private MAC per network
+(iOS/macOS/Android default), so a random MAC alone does not mean the entry is stale. Entries with a random MAC that
+were seen within ``offline_days`` and are not an older copy in a name-duplicate group are no longer proposed – the
+report had offered three devices seen today or two days ago, two of them with a fixed IP that deleting would lose.
+
 "Last seen": the landevice answer is not documented. The analysis looks for a timestamp field
 (``last_seen``/``lastused``/… or any ``*last*`` field holding a plausible Unix time) and reports
 which field it used. If none is present, devices are only flagged as "currently offline" and
@@ -308,6 +313,18 @@ def age_block(dev: LanDevice, days: int | None, offline_days: int) -> str | None
     return None
 
 
+def recent_private_block(dev: LanDevice, random_mac: bool, days: int | None, offline_days: int) -> str | None:
+    """A random MAC seen recently is most likely a fixed private address per network (iOS/macOS/Android default)."""
+    if not random_mac or days is None or days >= offline_days:
+        return None
+    fixed_ip = f" Die feste IP-Zuweisung ({dev.ip}) ginge beim Löschen verloren." if dev.static_dhcp else ""
+    return (
+        f"zufällige MAC, aber zuletzt vor {days} Tagen online und kein älteres Duplikat – vermutlich eine feste "
+        f"private WLAN-Adresse (je Netz gleichbleibend), also ein Gerät in Gebrauch; erst nach {offline_days} Tagen "
+        f"offline vorgeschlagen.{fixed_ip}"
+    )
+
+
 def _keeper(group: list[LanDevice], days: dict[str, int | None], online: set[str]) -> LanDevice:
     """Entry of a duplicate group to keep: online, else seen last, else fixed IP, else with a friendly name."""
     hits = [d for d in group if d.uid in online]
@@ -411,21 +428,32 @@ def analyze(
     for uid, i in info.items():
         dev: LanDevice = i["device"]
         if i["random_mac"]:
-            flag(uid, "zufällige/private MAC (lokal administriert) – der Eintrag entsteht bei jedem Adresswechsel neu")
+            flag(
+                uid,
+                "zufällige/private MAC (lokal administriert) – bei wechselnder Privat-Adresse entsteht der Eintrag "
+                "bei jedem Wechsel neu",
+            )
         if not safe_mac(dev.mac):
             flag(uid, "Eintrag ohne gültige MAC-Adresse")
         if i["offline_days"] is not None and i["offline_days"] >= offline_days:
             flag(uid, f"seit {i['offline_days']} Tagen nicht mehr online (Grenze {offline_days})")
         # only for devices that really are offline (live finding: was shown for online devices with a fixed IP)
-        if dev.static_dhcp and not i["online"] and (i["random_mac"] or (i["offline_days"] or 0) >= offline_days):
+        days = i["offline_days"]
+        if (
+            dev.static_dhcp
+            and not i["online"]
+            and ((days is None and i["random_mac"]) or (days is not None and days >= offline_days))
+        ):
             flag(uid, f"verwaiste feste IP-Zuweisung ({dev.ip or 'ohne IP'}) an einem offline/zufälligen Gerät")
 
     # duplicates. Same IP: info only – DHCP hands addresses out again, an offline device whose former IP another
     # device has now is no duplicate. Same name: only entries with a random MAC are proposed (the device shows up
     # again with a new private MAC); the entry that is online / was seen last is kept.
     duplicates: list[dict[str, Any]] = []
+    older_copies: set[str] = set()
     for name, group, keep in name_duplicates(devices, days_by_uid, online_uids):
         proposed = [d for d in group if d.uid != keep.uid and info[d.uid]["random_mac"]]
+        older_copies.update(d.uid for d in proposed)
         for d in proposed:
             flag(d.uid, f"Duplikat (gleiche Bezeichnung wie {keep.uid}, zufällige MAC – Gerät mit neuer Privat-MAC)")
         if proposed and info[keep.uid]["random_mac"] and not info[keep.uid]["protected"]:
@@ -466,6 +494,8 @@ def analyze(
         i = info[uid]
         if not i["protected"]:
             i["protected"] = age_block(i["device"], i["offline_days"], offline_days)
+        if not i["protected"] and uid not in older_copies:
+            i["protected"] = recent_private_block(i["device"], i["random_mac"], i["offline_days"], offline_days)
 
     delete_candidates: list[dict[str, Any]] = []
     skipped: list[dict[str, Any]] = []

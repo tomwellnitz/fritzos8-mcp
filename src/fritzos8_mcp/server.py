@@ -488,12 +488,13 @@ def build_server(
         ] = 90,
         box: BoxArg = None,
     ) -> dict[str, Any]:
-        """Aufräum-Assistent (nur lesend): Löschkandidaten (Zufalls-MACs, lange offline, ohne MAC, Namens-Duplikate
-        mit Zufalls-MAC, verwaiste feste IPs; gleiche IP nur als Hinweis, Hersteller-MACs nur bei bekanntem
-        'zuletzt online' ab der Grenze) und Umbenennungsvorschläge (Hersteller per MAC/IEEE-OUI, Schema Typ-Raum bzw.
-        Hersteller-Modell, nur A–Z a–z 0–9 -), jeweils mit Begründung. Nie vorgeschlagen: Box, geschützte und
-        aktive Geräte, VPN-Gegenstellen (IP im entfernten Netz einer VPN-Verbindung), AVM-Geräte/Mesh-Knoten
-        (auch lokal administrierte AVM-MACs, keine Umbenennung); Einträge ohne MAC nur offline und ohne VPN-Bezug."""
+        """Aufräum-Assistent (nur lesend): Löschkandidaten (Zufalls-MACs ohne kürzliches 'zuletzt online', lange
+        offline, ohne MAC, ältere Namens-Duplikate mit Zufalls-MAC, verwaiste feste IPs; gleiche IP nur als Hinweis,
+        Hersteller-MACs nur bei bekanntem 'zuletzt online' ab der Grenze) und Umbenennungsvorschläge (Hersteller per
+        MAC/IEEE-OUI, Schema Typ-Raum bzw. Hersteller-Modell, nur A–Z a–z 0–9 -), jeweils mit Begründung.
+        Nie vorgeschlagen: Box, geschützte und aktive Geräte, VPN-Gegenstellen (IP im entfernten Netz einer
+        VPN-Verbindung), AVM-Geräte/Mesh-Knoten (auch lokal administrierte AVM-MACs, keine Umbenennung); Einträge
+        ohne MAC nur offline und ohne VPN-Bezug."""
         return svc(box).devices_cleanup_report(offline_days)
 
     @tool(Tier.READ, READ)

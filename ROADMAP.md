@@ -40,7 +40,7 @@ Testboxen: **Box A** FRITZ!Box 7583 (FRITZ!OS 8.26, DSL) und **Box B** FRITZ!Box
 
 ### Nächste Schritte (Reihenfolge)
 
-1. **Offene 🟡-Punkte:** `devices_cleanup_plan` an Box B (keine Hersteller-MAC-Geräte ohne Alter unter `delete_candidates`, IP-Duplikate nur `info`); Pi mit EEE am WAN-Port nur per Regressionstest (EEE dort bewusst aus). Box-Grenzen ohne Nachtest: `line_diagnostics` an Kabel (`unknown`), `devices_change_counter` = 0 an Box A.
+1. **Offene 🟡-Punkte:** Pi mit EEE am WAN-Port nur per Regressionstest (EEE dort bewusst aus). Box-Grenzen ohne Nachtest: `line_diagnostics` an Kabel (`unknown`), `devices_change_counter` = 0 an Box A.
 2. **Live-Tests, die Tom oder ein Zielgerät brauchen:** TR-064-Antwort bei 2FA, `wake_on_lan` an einem Gerät mit aktivem WoL, AB-Nachricht markieren (V-9, braucht eine Nachricht), Rufumleitung (braucht eine), Box-Neustart in der Messreihe (`box_reboot`, wartet auf den nächsten echten Neustart). Bewusst nur mit Tom: Fernzugriff an/aus, WLAN-Band aus, WPS, Anrufe, Neustart/Reconnect/Firmware, Smart-Home anlernen/löschen.
 3. **Dauerbetrieb der Messreihe:** Unter macOS läuft der Collector nur aus einer Sitzung mit Freigabe „Lokales Netzwerk“ (nohup, übersteht keinen Neustart). Dauerhaft über Docker oder das Home-Assistant-Add-on auf einem Rechner im Heimnetz – dabei MQTT live prüfen.
 4. **Browser-Mitschnitt** für 7.2/7.3 (DNS/DNSv6, Portfreigaben über die Web-UI, Issue [#27](https://github.com/tomwellnitz/fritzos8-mcp/issues/27)) – Checkliste unter Stufe 7; erst danach bauen.
