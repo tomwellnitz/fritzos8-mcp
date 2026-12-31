@@ -4,7 +4,7 @@ Everything the [README](../README.md) leaves out: requirements on the box, permi
 
 ## Requirements on the FRITZ!Box
 
-- **FRITZ!OS 8.x.** Tested on a FRITZ!Box 7583 (8.26) and a 6660 Cable (8.25); more models in [COMPATIBILITY.md](COMPATIBILITY.md). TR-064 tools also work on older firmware, the REST-based tools do not.
+- **FRITZ!OS 8.x.** Tested on a FRITZ!Box 7583 (8.26) and a 6660 Cable (8.25 and 8.51); more models in [COMPATIBILITY.md](COMPATIBILITY.md). TR-064 tools also work on older firmware, the REST-based tools do not.
 - **Home Network › Network › Network Settings:** enable *Allow access for applications* (TR-064).
 - If **two-factor confirmation** is active for the user, the box rejects or silently discards some changes. The server then reports `confirmation_required` instead of pretending success; `two_factor_status` explains the state.
 - Port forwarding needs *Allow independent port sharing for this device* on the target device; IPv6 pinholes need *Allow changes to security settings via UPnP*.

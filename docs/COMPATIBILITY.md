@@ -7,13 +7,13 @@ Welche Modelle und FRITZ!OS-Versionen mit welchem Ergebnis geprüft wurden. „l
 | Modell | FRITZ!OS | Anschluss | Stand | Ergebnis |
 |---|---|---|---|---|
 | FRITZ!Box 7583 | 8.26 | DSL/G.fast, PPP, DS-Lite | live 14.–20.11.2026 | Stufen 1–3 inkl. Schreiben (Umbenennen, feste IP aufheben/setzen, Eintrag löschen, Internetsperre, AB an/aus); Stufen 8–10 lesend (siehe unten); Korrekturen aus dem Lesetest eingearbeitet |
-| FRITZ!Box 6660 Cable | 8.25 | Kabel (DOCSIS), öffentliche IPv4, kein IPv6 | live 14.–20.11.2026 | lesend wie oben; Smart-Home-REST mit DECT-Thermostat, Thermostat-Schreibtest (Soll-Temperatur hin/zurück) |
+| FRITZ!Box 6660 Cable | 8.25, 8.51 | Kabel (DOCSIS), öffentliche IPv4, kein IPv6 | live 14.–20.11.2026 (8.25), 31.12.2026 (8.51 nach Auto-Update: alle vier Schnittstellen, Lese-Tools, Mehrbox, HTTP, Aufräum-Assistent ohne Befund) | lesend wie oben; Smart-Home-REST mit DECT-Thermostat, Thermostat-Schreibtest (Soll-Temperatur hin/zurück) |
 
 ## Bereiche je Box
 
 ✅ live korrekt · 🟡 live mit Einschränkung · ❌ fehlt auf der Box · – nicht geprüft
 
-| Bereich / Tool | 7583 (8.26, DSL) | 6660 Cable (8.25) |
+| Bereich / Tool | 7583 (8.26, DSL) | 6660 Cable (8.25; ab 31.12. 8.51) |
 |---|---|---|
 | `setup_check` | ✅ | ✅ |
 | `set_static_ip` (unverändert, aufheben, festlegen), `delete_host` | ✅ schreibend, `verified` = Rücklesen (16.11.) | – |
