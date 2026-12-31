@@ -496,6 +496,14 @@ class FritzService:
             protected = (
                 cleanup.protection_reason(d, ctx, self.oui)
                 or cleanup.age_block(d, ages.get(d.uid), offline_days)
+                # a deliberately fixed IP on a device seen recently: deleting would lose it (live 6660/8.25)
+                or (
+                    cleanup.recent_private_block(
+                        d, bool(d.mac) and not cleanup.has_global_mac(d), ages.get(d.uid), offline_days
+                    )
+                    if d.static_dhcp
+                    else None
+                )
                 or cleanup.duplicate_keeper_block(
                     d, devices, ages, online if online is not None else {x.uid for x in devices if x.active or x.online}
                 )
