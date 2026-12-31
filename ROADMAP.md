@@ -2,7 +2,7 @@
 
 ## Projektstand & Live-Prüfung (Stand 20.11.2026, abgeglichen mit docs/COMPATIBILITY.md)
 
-Testboxen: **Box A** FRITZ!Box 7583 (FRITZ!OS 8.26, DSL) und **Box B** FRITZ!Box 6660 Cable (FRITZ!OS 8.25, DECT-Heizkörperthermostat). Ergebnis je Tool und Box: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) – dort mit 🟡 „nachtesten“ markierte Punkte sind die offenen Live-Prüfungen.
+Testboxen: **Box A** FRITZ!Box 7583 (FRITZ!OS 8.26, DSL) und **Box B** FRITZ!Box 6660 Cable (FRITZ!OS 8.51 seit Auto-Update im Dezember 2026, bis dahin 8.25; DECT-Heizkörperthermostat). Ergebnis je Tool und Box: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) – dort mit 🟡 „nachtesten“ markierte Punkte sind die offenen Live-Prüfungen.
 
 ### Stand je Stufe
 
@@ -54,7 +54,7 @@ Bis dahin bleibt die Version 0.x (Beta). 1.0 heißt: die öffentliche Schnittste
 - [ ] Jedes Schreib-Tool live hin und zurück geprüft oder ausdrücklich als „bewusst nicht live“ geführt (mit Begründung).
 - [ ] Unbelegte Annahmen oben entweder belegt oder im Tool-Ergebnis als „unverifiziert“ gekennzeichnet.
 - [ ] Messreihe ≥ 14 Tage im Dauerbetrieb (Docker oder HA-Add-on) ohne Ausfall des Collectors; MQTT live.
-- [ ] Verhalten nach einem FRITZ!OS-Update an mindestens einer Box geprüft (`/api/v0` ist undokumentiert).
+- [x] Verhalten nach einem FRITZ!OS-Update an mindestens einer Box geprüft (`/api/v0` ist undokumentiert) – Box B 8.25 → 8.51 (31.12.2026): alle vier Schnittstellen ok, Lese-Tools, Mehrbox, HTTP und Aufräum-Assistent live ohne Befund; Schreib-Tools auf 8.51 noch nicht erneut geprüft.
 - [ ] Doku für Einsteiger einmal von jemand Außenstehendem durchgespielt (Installation bis erster Aufruf).
 
 ## Stufe 1 – Geräte & Netz (v0.1, erledigt)

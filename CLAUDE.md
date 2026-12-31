@@ -34,7 +34,7 @@ Drei Schichten:
 - **Undokumentierte Schreibwege** (z. B. DNS/DNSv6, Portfreigaben über `/api/v0`, Green Mode) erst per Browser-Mitschnitt belegen, dann bauen. Unbelegte Annahmen im Code und in `ROADMAP.md` als solche kennzeichnen.
 
 ## Netz / Box
-- Zwei Testboxen: **Box A** FRITZ!Box 7583 (FRITZ!OS 8.26, DSL) und **Box B** FRITZ!Box 6660 Cable (FRITZ!OS 8.25, an Box B ein DECT-Heizkörperthermostat). Adressen, Schlüsselbund-Einträge und Gerätedetails: `CLAUDE.local.md`.
+- Zwei Testboxen: **Box A** FRITZ!Box 7583 (FRITZ!OS 8.26, DSL) und **Box B** FRITZ!Box 6660 Cable (FRITZ!OS 8.51 seit Auto-Update im Dezember 2026, vorher 8.25; an Box B ein DECT-Heizkörperthermostat). Adressen, Schlüsselbund-Einträge und Gerätedetails: `CLAUDE.local.md`.
 - Schreibtests an Smart-Home-Geräten nur nach Toms Freigabe, immer zurückstellen.
 - Einstellungen wie DNS/DNSv6 verlangen eine **Zusatzbestätigung** (Authenticator-App/FRITZ!-Taste) – die macht nur Tom.
 - **Keine privaten Daten in versionierte Dateien** (IPs, MACs, AINs, Geräte-/Raum-/Standortnamen, Schlüsselbund-Namen): in Tests/Doku nur Beispielwerte (192.0.2.x, 198.51.100.x, 2001:db8::, AA:BB:CC…, „Wohnzimmer“, „Box A/B“).
